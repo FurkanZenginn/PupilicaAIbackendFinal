@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Case System API Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        .endpoint {
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 10px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .response {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success {
+            border-left: 4px solid #27ae60;
+        }
+        .error {
+            border-left: 4px solid #e74c3c;
+        }
+        .loading {
+            color: #f39c12;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 Medical Case System API Test</h1>
+        
+        <div class="test-section">
+            <div class="endpoint">GET /api/v1/cases - Tüm vakaları listele</div>
+            <button onclick="testEndpoint('GET', '/api/v1/cases', null, 'cases-list')">Test Et</button>
+            <div id="cases-list" class="response"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="endpoint">GET /api/v1/cases/statistics - İstatistikler</div>
+            <button onclick="testEndpoint('GET', '/api/v1/cases/statistics', null, 'stats')">Test Et</button>
+            <div id="stats" class="response"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="endpoint">GET /api/v1/cases/department/cardiology - Kardiyoloji vakaları</div>
+            <button onclick="testEndpoint('GET', '/api/v1/cases/department/cardiology', null, 'cardiology')">Test Et</button>
+            <div id="cardiology" class="response"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="endpoint">GET /api/v1/cases?difficulty=Advanced - Zor vakalar</div>
+            <button onclick="testEndpoint('GET', '/api/v1/cases?difficulty=Advanced', null, 'advanced')">Test Et</button>
+            <div id="advanced" class="response"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="endpoint">GET /api/v1/cases?search=miyokard - Arama testi</div>
+            <button onclick="testEndpoint('GET', '/api/v1/cases?search=miyokard', null, 'search')">Test Et</button>
+            <div id="search" class="response"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="endpoint">GET /health - API Durumu</div>
+            <button onclick="testEndpoint('GET', '/health', null, 'health')">Test Et</button>
+            <div id="health" class="response"></div>
+        </div>
+
+        <script>
+            const BASE_URL = 'http://localhost:3001';
+
+            async function testEndpoint(method, path, data, responseId) {
+                const responseDiv = document.getElementById(responseId);
+                responseDiv.textContent = 'Yükleniyor...';
+                responseDiv.className = 'response loading';
+
+                try {
+                    const options = {
+                        method: method,
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    };
+
+                    if (data) {
+                        options.body = JSON.stringify(data);
+                    }
+
+                    const response = await fetch(BASE_URL + path, options);
+                    const result = await response.json();
+
+                    responseDiv.textContent = JSON.stringify(result, null, 2);
+                    responseDiv.className = response.ok ? 'response success' : 'response error';
+
+                    if (result.success && result.data) {
+                        console.log(`${method} ${path}:`, result);
+                    }
+
+                } catch (error) {
+                    responseDiv.textContent = `Error: ${error.message}`;
+                    responseDiv.className = 'response error';
+                    console.error(`${method} ${path} failed:`, error);
+                }
+            }
+
+            // Otomatik test başlat
+            window.onload = function() {
+                console.log('🚀 Medical Case System API Test Started');
+                setTimeout(() => testEndpoint('GET', '/health', null, 'health'), 500);
+                setTimeout(() => testEndpoint('GET', '/api/v1/cases/statistics', null, 'stats'), 1000);
+            };
+        </script>
+    </div>
+</body>
+</html>

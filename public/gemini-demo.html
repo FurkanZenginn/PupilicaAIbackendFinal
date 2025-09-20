@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini AI Integration Demo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        .endpoint {
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 10px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .response {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success {
+            border-left: 4px solid #27ae60;
+        }
+        .error {
+            border-left: 4px solid #e74c3c;
+        }
+        .loading {
+            color: #f39c12;
+        }
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-family: inherit;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            margin: 5px 0;
+        }
+        select {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Gemini AI Integration Demo</h1>
+        
+        <div class="test-section">
+            <div class="endpoint">POST /api/v1/ai/test-gemini - Test Gemini Integration</div>
+            <textarea id="geminiPrompt" placeholder="Enter your prompt for Gemini AI...">Explain what makes the Gemini 1.5 Flash model special for developers</textarea>
+            <button onclick="testGemini()">Test Gemini 1.5 Flash</button>
+            <div id="geminiResponse" class="response"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="endpoint">POST /api/v1/ai/chat - Compare with Other Models</div>
+            <input type="text" id="chatPrompt" value="Explain the benefits of using AI in medical education" placeholder="Enter your prompt...">
+            <select id="chatModel">
+                <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                <option value="gemini-1.5-flash" selected>Gemini 1.5 Flash (Free)</option>
+                <option value="gemini-1.0-pro">Gemini 1.0 Pro</option>
+            </select>
+            <button onclick="testChat()">Test Chat</button>
+            <div id="chatResponse" class="response"></div>
+        </div>
+
+        <script>
+            const BASE_URL = 'http://localhost:3001/api/v1';
+
+            async function testGemini() {
+                const responseDiv = document.getElementById('geminiResponse');
+                const prompt = document.getElementById('geminiPrompt').value;
+                
+                responseDiv.textContent = 'Sending request to Gemini 1.5 Flash...';
+                responseDiv.className = 'response loading';
+
+                try {
+                    const response = await fetch(`${BASE_URL}/ai/test-gemini`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ prompt })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        responseDiv.textContent = `Response: ${result.data.response}\n\nModel: ${result.data.metadata.model}\nResponse Time: ${result.data.metadata.responseTime}ms`;
+                        responseDiv.className = 'response success';
+                    } else {
+                        responseDiv.textContent = `Error: ${result.message}`;
+                        responseDiv.className = 'response error';
+                    }
+                } catch (error) {
+                    responseDiv.textContent = `Network Error: ${error.message}`;
+                    responseDiv.className = 'response error';
+                }
+            }
+
+            async function testChat() {
+                const responseDiv = document.getElementById('chatResponse');
+                const prompt = document.getElementById('chatPrompt').value;
+                const model = document.getElementById('chatModel').value;
+                
+                responseDiv.textContent = `Sending request to ${model}...`;
+                responseDiv.className = 'response loading';
+
+                try {
+                    const response = await fetch(`${BASE_URL}/ai/chat`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ prompt, model })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        responseDiv.textContent = `Response: ${result.data.response}\n\nModel: ${result.data.metadata.model}\nResponse Time: ${result.data.metadata.responseTime}ms`;
+                        responseDiv.className = 'response success';
+                    } else {
+                        responseDiv.textContent = `Error: ${result.message}`;
+                        responseDiv.className = 'response error';
+                    }
+                } catch (error) {
+                    responseDiv.textContent = `Network Error: ${error.message}`;
+                    responseDiv.className = 'response error';
+                }
+            }
+        </script>
+    </div>
+</body>
+</html>
